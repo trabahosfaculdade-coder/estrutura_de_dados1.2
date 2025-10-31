@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gerenciamento de Produtos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-lg border-b-4 border-indigo-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-6">
+                <div class="flex items-center cursor-pointer" onclick="goToHome()">
+                    <div class="bg-indigo-600 p-3 rounded-lg mr-4 hover:bg-indigo-700 transition-colors duration-200">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                        </svg>
+                    </div>
+                    <h1 class="text-3xl font-bold text-gray-900 hover:text-indigo-600 transition-colors duration-200">Sistema de Produtos</h1>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleCart()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors duration-200 flex items-center relative">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.1 5H19M7 13v8a2 2 0 002 2h6a2 2 0 002-2v-8m-8 0V9a2 2 0 012-2h4a2 2 0 012 2v4.01"></path>
+                        </svg>
+                        Carrinho
+                        <span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-6 w-6 flex items-center justify-center hidden">0</span>
+                    </button>
+                    <button onclick="toggleAddProduct()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors duration-200 flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Adicionar Produto
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Carrinho de Compras -->
+        <div id="cartSection" class="hidden bg-white rounded-xl shadow-lg border border-gray-200 mb-8">
+            <div class="p-6 border-b border-gray-200">
+                <h2 class="text-2xl font-bold text-gray-900 flex items-center">
+                    <svg class="w-6 h-6 mr-3 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.1 5H19M7 13v8a2 2 0 002 2h6a2 2 0 002-2v-8m-8 0V9a2 2 0 012-2h4a2 2 0 012 2v4.01"></path>
+                    </svg>
+                    Carrinho de Compras
+                </h2>
+            </div>
+            
+            <div id="cartItems" class="p-6">
+                <div class="text-center py-12 text-gray-500">
+                    <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.1 5H19M7 13v8a2 2 0 002 2h6a2 2 0 002-2v-8m-8 0V9a2 2 0 012-2h4a2 2 0 012 2v4.01"></path>
+                    </svg>
+                    <p class="text-lg">Seu carrinho está vazio.</p>
+                    <p class="text-sm">Adicione produtos para começar suas compras!</p>
+                </div>
+            </div>
+            
+            <div id="cartSummary" class="hidden border-t border-gray-200 p-6 bg-gray-50">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-xl font-semibold text-gray-900">Total:</span>
+                    <span id="cartTotal" class="text-2xl font-bold text-green-600">R$ 0,00</span>
+                </div>
+                <div class="flex gap-4">
+                    <button onclick="proceedToCheckout()" class="flex-1 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors duration-200 flex items-center justify-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Finalizar Compra
+                    </button>
+                    <button onclick="clearCart()" class="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-semibold transition-colors duration-200">
+                        Limpar Carrinho
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Checkout -->
+        <div id="checkoutSection" class="hidden bg-white rounded-xl shadow-lg border border-gray-200 mb-8">
+            <div class="p-6 border-b border-gray-200">
+                <h2 class="text-2xl font-bold text-gray-900 flex items-center">
+                    <svg class="w-6 h-6 mr-3 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Finalizar Compra - DEMO
+                </h2>
+                <p class="text-sm text-gray-600 mt-2">Esta é uma simulação de checkout. Nenhuma compra real será processada.</p>
+            </div>
+            
+            <form onsubmit="processOrder(event)" class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Dados Pessoais</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Nome Completo</label>
+                                <input type="text" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                <input type="email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Telefone</label>
+                                <input type="tel" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Endereço de Entrega</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">CEP</label>
+                                <input type="text" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Endereço</label>
+                                <input type="text" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Cidade</label>
+                                    <input type="text" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Estado</label>
+                                    <select required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                        <option value="">Selecione</option>
+                                        <option value="SP">São Paulo</option>
+                                        <option value="RJ">Rio de Janeiro</option>
+                                        <option value="MG">Minas Gerais</option>
+                                        <option value="RS">Rio Grande do Sul</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="border-t border-gray-200 pt-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Resumo do Pedido</h3>
+                    <div id="checkoutSummary" class="bg-gray-50 rounded-lg p-4 mb-6"></div>
+                    
+                    <div class="flex gap-4">
+                        <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors duration-200 flex items-center justify-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            Confirmar Pedido (DEMO)
+                        </button>
+                        <button type="button" onclick="backToCart()" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-lg font-semibold transition-colors duration-200">
+                            Voltar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Formulário de Cadastro -->
+        <div id="addProductForm" class="hidden bg-white rounded-xl shadow-lg p-8 mb-8 border border-gray-200">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                <svg class="w-6 h-6 mr-3 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                Cadastrar Novo Produto
+            </h2>
+            
+            <form onsubmit="addProduct(event)" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Nome do Produto</label>
+                    <input type="text" id="productName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Categoria</label>
+                    <select id="productCategory" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors">
+                        <option value="">Selecione uma categoria</option>
+                        <option value="Eletrônicos">Eletrônicos</option>
+                        <option value="Roupas">Roupas</option>
+                        <option value="Casa e Jardim">Casa e Jardim</option>
+                        <option value="Esportes">Esportes</option>
+                        <option value="Livros">Livros</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Preço (R$)</label>
+                    <input type="number" id="productPrice" step="0.01" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Estoque</label>
+                    <input type="number" id="productStock" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors">
+                </div>
+                
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Descrição</label>
+                    <textarea id="productDescription" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"></textarea>
+                </div>
+                
+                <div class="md:col-span-2 flex gap-4">
+                    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors duration-200 flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Cadastrar Produto
+                    </button>
+                    <button type="button" onclick="toggleAddProduct()" class="bg-gray-500 hover:bg-gray-600 text-white px-8 py-3 rounded-lg font-semibold transition-colors duration-200">
+                        Cancelar
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Barra de Busca -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8 border border-gray-200">
+            <div class="flex flex-col md:flex-row gap-4 items-center">
+                <div class="flex-1 relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="Buscar produtos por nome, marca ou categoria..." 
+                        class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+                        oninput="searchProducts()"
+                    >
+                </div>
+                <button onclick="clearSearch()" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-3 rounded-lg font-medium transition-colors duration-200 flex items-center">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                    Limpar
+                </button>
+            </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8 border border-gray-200">
+            <div class="flex flex-wrap items-center gap-4">
+                <h3 class="text-lg font-semibold text-gray-900">Filtrar por categoria:</h3>
+                <button onclick="filterProducts('all')" class="filter-btn bg-indigo-600 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                    Todas
+                </button>
+                <button onclick="filterProducts('Eletrônicos')" class="filter-btn bg-gray-200 text-gray-700 hover:bg-gray-300 px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                    Eletrônicos
+                </button>
+                <button onclick="filterProducts('Roupas')" class="filter-btn bg-gray-200 text-gray-700 hover:bg-gray-300 px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                    Roupas
+                </button>
+                <button onclick="filterProducts('Casa e Jardim')" class="filter-btn bg-gray-200 text-gray-700 hover:bg-gray-300 px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                    Casa e Jardim
+                </button>
+                <button onclick="filterProducts('Esportes')" class="filter-btn bg-gray-200 text-gray-700 hover:bg-gray-300 px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                    Esportes
+                </button>
+                <button onclick="filterProducts('Livros')" class="filter-btn bg-gray-200 text-gray-700 hover:bg-gray-300 px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                    Livros
+                </button>
+            </div>
+        </div>
+
+        <!-- Lista de Produtos -->
+        <div class="bg-white rounded-xl shadow-lg border border-gray-200">
+            <div class="p-6 border-b border-gray-200">
+                <h2 class="text-2xl font-bold text-gray-900 flex items-center">
+                    <svg class="w-6 h-6 mr-3 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                    </svg>
+                    Produtos Cadastrados
+                </h2>
+            </div>
+            
+            <div id="productsList" class="p-6">
+                <div class="text-center py-12 text-gray-500">
+                    <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                    </svg>
+                    <p class="text-lg">Nenhum produto cadastrado ainda.</p>
+                    <p class="text-sm">Clique em "Adicionar Produto" para começar!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de Detalhes do Produto -->
+        <div id="productModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                    <h2 class="text-2xl font-bold text-gray-900">Detalhes do Produto</h2>
+                    <button onclick="closeProductModal()" class="text-gray-500 hover:text-gray-700 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div id="modalContent" class="p-6">
+                    <!-- Conteúdo será preenchido dinamicamente -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+  <script>
+        let products = [];
+        let currentFilter = 'all';
+        let currentSearch = '';
+        let cart = [];
+        let currentView = 'products'; // 'products', 'cart', 'checkout'
+
+        function toggleAddProduct() {
+            const addProductForm = document.getElementById('addProductForm');
+            const cartSection = document.getElementById('cartSection');
+            const checkoutSection = document.getElementById('checkoutSection');
+            
+            // Sempre fecha outras seções primeiro
+            cartSection.classList.add('hidden');
+            checkoutSection.classList.add('hidden');
+            
+            // Se o formulário já está aberto, fecha
+            if (!addProductForm.classList.contains('hidden')) {
+                addProductForm.classList.add('hidden');
+                currentView = 'products';
+            } else {
+                // Abre o formulário
+                addProductForm.classList.remove('hidden');
+                currentView = 'addProduct';
+                // Usar setTimeout para garantir que o elemento esteja visível antes do focus
+                setTimeout(() => {
+                    const nameInput = document.getElementById('productName');
+                    if (nameInput) {
+                        nameInput.focus();
+                    }
+                }, 100);
+            }
+        }
+
+        function addProduct(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('productName').value;
+            const category = document.getElementById('productCategory').value;
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const stock = parseInt(document.getElementById('productStock').value);
+            const description = document.getElementById('productDescription').value;
+
+            // Gerar garantia baseada na categoria
+            let warranty;
+            switch (category) {
+                case 'Eletrônicos':
+                    warranty = [12, 24, 36][Math.floor(Math.random() * 3)];
+                    break;
+                case 'Roupas':
+                    warranty = [3, 6, 12][Math.floor(Math.random() * 3)];
+                    break;
+                case 'Casa e Jardim':
+                    warranty = [6, 12, 24][Math.floor(Math.random() * 3)];
+                    break;
+                case 'Esportes':
+                    warranty = [6, 12, 18][Math.floor(Math.random() * 3)];
+                    break;
+                case 'Livros':
+                    warranty = [1, 3, 6][Math.floor(Math.random() * 3)];
+                    break;
+                default:
+                    warranty = 12;
+            }
+
+            const product = {
+                id: Date.now(),
+                name,
+                category,
+                price,
+                stock,
+                description,
+                warranty
+            };
+
+            products.push(product);
+            
+            // Limpar formulário
+            event.target.reset();
+            toggleAddProduct();
+            
+            // Atualizar lista
+            displayProducts();
+            
+            // Mostrar mensagem de sucesso
+            showSuccessMessage('Produto cadastrado com sucesso!');
+        }
+
+        function displayProducts() {
+            const productsList = document.getElementById('productsList');
+            
+            let filteredProducts = products;
+            
+            // Aplicar filtro de categoria
+            if (currentFilter !== 'all') {
+                filteredProducts = filteredProducts.filter(product => product.category === currentFilter);
+            }
+            
+            // Aplicar filtro de busca
+            if (currentSearch.trim() !== '') {
+                const searchTerm = currentSearch.toLowerCase().trim();
+                filteredProducts = filteredProducts.filter(product => 
+                    product.name.toLowerCase().includes(searchTerm) ||
+                    product.category.toLowerCase().includes(searchTerm) ||
+                    (product.description && product.description.toLowerCase().includes(searchTerm))
+                );
+            }
+
+            if (filteredProducts.length === 0) {
+                let emptyMessage;
+                if (currentSearch.trim() !== '') {
+                    emptyMessage = `Nenhum produto encontrado para "${currentSearch}".`;
+                } else if (currentFilter !== 'all') {
+                    emptyMessage = `Nenhum produto encontrado na categoria "${currentFilter}".`;
+                } else {
+                    emptyMessage = 'Nenhum produto cadastrado ainda.';
+                }
+                
+                productsList.innerHTML = `
+                    <div class="text-center py-12 text-gray-500">
+                        <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                        </svg>
+                        <p class="text-lg">${emptyMessage}</p>
+                        ${currentFilter === 'all' && currentSearch.trim() === '' ? '<p class="text-sm">Clique em "Adicionar Produto" para começar!</p>' : ''}
+                        ${currentSearch.trim() !== '' ? '<p class="text-sm">Tente buscar por outros termos ou limpe a busca.</p>' : ''}
+                    </div>
+                `;
+                return;
+            }
+
+            const productsHTML = filteredProducts.map(product => `
+                <div class="bg-gray-50 rounded-lg p-6 border border-gray-200 hover:shadow-md transition-shadow duration-200">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2 cursor-pointer hover:text-indigo-600 transition-colors duration-200" onclick="openProductModal(${product.id})">${product.name}</h3>
+                            <span class="inline-block bg-indigo-100 text-indigo-800 text-sm font-medium px-3 py-1 rounded-full">
+                                ${product.category}
+                            </span>
+                        </div>
+                        <button onclick="removeProduct(${product.id})" class="text-red-500 hover:text-red-700 transition-colors duration-200">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <p class="text-sm text-gray-600">Preço</p>
+                            <p class="text-lg font-semibold text-green-600">R$ ${product.price.toFixed(2)}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-600">Estoque</p>
+                            <p class="text-lg font-semibold ${product.stock > 10 ? 'text-green-600' : product.stock > 0 ? 'text-yellow-600' : 'text-red-600'}">
+                                ${product.stock} unidades
+                            </p>
+                        </div>
+                    </div>
+                    
+                    ${product.description ? `
+                        <div class="mt-4">
+                            <p class="text-sm text-gray-600 mb-1">Descrição</p>
+                            <p class="text-gray-800">${product.description}</p>
+                        </div>
+                    ` : ''}
+                    
+                    <div class="mt-4 pt-4 border-t border-gray-200">
+                        <button onclick="addToCart(${product.id})" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition-colors duration-200 flex items-center justify-center">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.1 5H19M7 13v8a2 2 0 002 2h6a2 2 0 002-2v-8m-8 0V9a2 2 0 012-2h4a2 2 0 012 2v4.01"></path>
+                            </svg>
+                            Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            productsList.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${productsHTML}
+                </div>
+            `;
+        }
+
+        function filterProducts(category) {
+            currentFilter = category;
+            
+            // Atualizar botões de filtro
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white');
+                btn.classList.add('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
+            });
+            
+            event.target.classList.remove('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
+            event.target.classList.add('bg-indigo-600', 'text-white');
+            
+            displayProducts();
+        }
+
+        function removeProduct(id) {
+            if (confirm('Tem certeza que deseja remover este produto?')) {
+                products = products.filter(product => product.id !== id);
+                displayProducts();
+                showSuccessMessage('Produto removido com sucesso!');
+            }
+        }
+
+        function showSuccessMessage(message) {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transition-opacity duration-300';
+            successDiv.textContent = message;
+            
+            document.body.appendChild(successDiv);
+            
+            setTimeout(() => {
+                successDiv.style.opacity = '0';
+                setTimeout(() => {
+                    document.body.removeChild(successDiv);
+                }, 300);
+            }, 3000);
+        }
+
+        // Adicionar produtos de exemplo - 550 produtos no total
+        products = [];
+        
+        // Função para gerar produtos automaticamente
+        function generateProducts() {
+            const categories = ['Eletrônicos', 'Roupas', 'Casa e Jardim', 'Esportes', 'Livros'];
+            
+            const productTemplates = {
+                'Eletrônicos': [
+                    'Smartphone', 'Notebook', 'Tablet', 'Smart TV', 'Fone de Ouvido', 'Câmera', 'Console', 'Smartwatch', 
+                    'Caixa de Som', 'Monitor', 'Teclado', 'Mouse', 'Webcam', 'Microfone', 'Carregador', 'Cabo USB',
+                    'Powerbank', 'Drone', 'Projetor', 'Roteador', 'HD Externo', 'SSD', 'Memória RAM', 'Placa de Vídeo',
+                    'Processador', 'Placa Mãe', 'Fonte', 'Cooler', 'Gabinete', 'Impressora', 'Scanner', 'Modem',
+                    'Switch', 'Repetidor', 'Antena', 'Adaptador', 'Conversor', 'Splitter', 'Hub USB', 'Dock Station',
+                    'Suporte Monitor', 'Mesa Digitalizadora', 'Leitor Biométrico', 'Nobreak', 'Estabilizador', 'Filtro de Linha',
+                    'Luminária LED', 'Lâmpada Smart', 'Interruptor Smart', 'Tomada Smart', 'Campainha Smart', 'Fechadura Digital',
+                    'Câmera Segurança', 'Alarme', 'Sensor Movimento', 'Controle Remoto', 'Receptor TV', 'Antena Parabólica',
+                    'Amplificador', 'Equalizador', 'Mesa de Som', 'Pedal Guitarra', 'Interface Audio', 'Cabo P10',
+                    'Fone Studio', 'Monitor Audio', 'Subwoofer', 'Tweeter', 'Woofer', 'Crossover', 'Rack Audio',
+                    'Case Instrumento', 'Suporte Guitarra', 'Metrônomo', 'Afinador', 'Capo', 'Palheta', 'Cordas',
+                    'Bateria Eletrônica', 'Teclado Musical', 'Violão Elétrico', 'Baixo Elétrico', 'Saxofone', 'Flauta',
+                    'Violino', 'Viola', 'Violoncelo', 'Contrabaixo', 'Trompete', 'Trombone', 'Clarinete', 'Oboé',
+                    'Fagote', 'Tuba', 'Pandeiro', 'Tamborim', 'Cuíca', 'Berimbau', 'Atabaque', 'Djembe',
+                    'Bongô', 'Conga', 'Cajón', 'Xilofone', 'Metalofone', 'Glockenspiel', 'Marimba', 'Vibrafone',
+                    'Triângulo', 'Chocalho', 'Maracas', 'Claves', 'Agogô', 'Reco-reco', 'Apito', 'Sino'
+                ],
+                'Roupas': [
+                    'Camiseta', 'Calça Jeans', 'Vestido', 'Blazer', 'Tênis', 'Camisa Social', 'Saia', 'Jaqueta',
+                    'Shorts', 'Blusa', 'Moletom', 'Casaco', 'Bermuda', 'Regata', 'Polo', 'Suéter',
+                    'Cardigan', 'Colete', 'Macacão', 'Jardineira', 'Cropped', 'Body', 'Lingerie', 'Sutiã',
+                    'Calcinha', 'Cueca', 'Meia', 'Pijama', 'Camisola', 'Roupão', 'Chinelo', 'Sandália',
+                    'Sapato Social', 'Bota', 'Sapatênis', 'Mocassim', 'Scarpin', 'Salto Alto', 'Rasteirinha', 'Papete',
+                    'Bolsa', 'Mochila', 'Carteira', 'Cinto', 'Gravata', 'Gravata Borboleta', 'Suspensório', 'Boné',
+                    'Chapéu', 'Gorro', 'Cachecol', 'Luva', 'Óculos Sol', 'Relógio', 'Pulseira', 'Colar',
+                    'Brinco', 'Anel', 'Piercing', 'Broche', 'Tiara', 'Presilha', 'Elástico Cabelo', 'Bandana',
+                    'Lenço', 'Echarpe', 'Xale', 'Estola', 'Pashmina', 'Poncho', 'Capa Chuva', 'Guarda-chuva',
+                    'Maiô', 'Biquíni', 'Sunga', 'Bermuda Praia', 'Canga', 'Saída Praia', 'Óculos Natação', 'Touca Natação',
+                    'Protetor Solar', 'Bronzeador', 'Óleo Bronzear', 'Hidratante', 'Perfume', 'Desodorante', 'Shampoo', 'Condicionador',
+                    'Máscara Cabelo', 'Creme Pentear', 'Gel Cabelo', 'Mousse', 'Spray Cabelo', 'Tinta Cabelo', 'Escova Cabelo', 'Pente'
+                ],
+                'Casa e Jardim': [
+                    'Vaso', 'Panela', 'Luminária', 'Tapete', 'Almofada', 'Espelho', 'Planta', 'Cortina',
+                    'Organizador', 'Quadro', 'Sofá', 'Mesa', 'Cadeira', 'Cama', 'Guarda-roupa', 'Cômoda',
+                    'Estante', 'Rack TV', 'Mesa Centro', 'Mesa Jantar', 'Buffet', 'Aparador', 'Banco', 'Poltrona',
+                    'Puff', 'Biombo', 'Divisória', 'Painel TV', 'Nicho', 'Prateleira', 'Gancho', 'Cabideiro',
+                    'Sapateira', 'Porta Retrato', 'Vela', 'Castiçal', 'Abajur', 'Pendente', 'Plafon', 'Arandela',
+                    'Lustre', 'Spot', 'Trilho', 'Dimmer', 'Sensor Presença', 'Timer', 'Fita LED', 'Refletor',
+                    'Poste Jardim', 'Balizador', 'Espeto Jardim', 'Mangueira Jardim', 'Regador', 'Pulverizador', 'Tesoura Poda', 'Enxada',
+                    'Pá Jardim', 'Ancinho', 'Rastelo', 'Carrinho Mão', 'Balde', 'Regador Automático', 'Aspersor', 'Gotejador',
+                    'Substrato', 'Adubo', 'Fertilizante', 'Inseticida', 'Fungicida', 'Herbicida', 'Semente', 'Muda',
+                    'Vaso Autoirrigável', 'Jardineira', 'Floreira', 'Cachepot', 'Suporte Planta', 'Treliça', 'Pergolado', 'Gazebo',
+                    'Toldo', 'Ombrelone', 'Guarda-sol', 'Cadeira Praia', 'Mesa Jardim', 'Banco Jardim', 'Balanço', 'Rede',
+                    'Churrasqueira', 'Forno Pizza', 'Fogão Lenha', 'Parrilla', 'Grelha', 'Espeto', 'Tábua Carne', 'Faca Churrasco'
+                ],
+                'Esportes': [
+                    'Bicicleta', 'Bola Futebol', 'Raquete Tênis', 'Halter', 'Esteira', 'Prancha Surf', 'Kit Yoga', 'Patins',
+                    'Saco Pancadas', 'Skate', 'Longboard', 'Patinete', 'Capacete', 'Joelheira', 'Cotoveleira', 'Munhequeira',
+                    'Luva Boxe', 'Protetor Bucal', 'Bandagem', 'Saco Pancada', 'Pera Velocidade', 'Makiwara', 'Tatame', 'Kimono',
+                    'Faixa Graduação', 'Protetor Canela', 'Protetor Peito', 'Coquilha', 'Raquete Badminton', 'Peteca', 'Volante', 'Rede Badminton',
+                    'Mesa Ping Pong', 'Raquete Ping Pong', 'Bolinha Ping Pong', 'Rede Ping Pong', 'Bola Vôlei', 'Rede Vôlei', 'Antena Vôlei', 'Poste Vôlei',
+                    'Bola Basquete', 'Cesta Basquete', 'Tabela Basquete', 'Aro Basquete', 'Rede Basquete', 'Bola Handebol', 'Trave Handebol', 'Rede Handebol',
+                    'Bola Rugby', 'Trave Rugby', 'Cone Treino', 'Escada Agilidade', 'Corda Pular', 'Elástico Exercício', 'Faixa Elástica', 'Bola Pilates',
+                    'Rolo Pilates', 'Disco Equilíbrio', 'Bosu', 'Step', 'Caneleira Peso', 'Tornozeleira', 'Colete Peso', 'Kettlebell',
+                    'Medicine Ball', 'Slam Ball', 'Wall Ball', 'Barra Fixa', 'Paralela', 'Argolas', 'TRX', 'Elíptico',
+                    'Bike Ergométrica', 'Spinning', 'Remador', 'Simulador Escada', 'Leg Press', 'Supino', 'Crucifixo', 'Puxador',
+                    'Barra Olímpica', 'Anilha', 'Presilha', 'Suporte Barra', 'Rack Agachamento', 'Smith Machine', 'Crossover', 'Polia'
+                ],
+                'Livros': [
+                    'Romance', 'Ficção Científica', 'Fantasia', 'Mistério', 'Suspense', 'Terror', 'Aventura', 'Drama',
+                    'Comédia', 'Biografia', 'Autobiografia', 'História', 'Geografia', 'Filosofia', 'Psicologia', 'Sociologia',
+                    'Antropologia', 'Política', 'Economia', 'Direito', 'Medicina', 'Engenharia', 'Matemática', 'Física',
+                    'Química', 'Biologia', 'Astronomia', 'Geologia', 'Ecologia', 'Botânica', 'Zoologia', 'Anatomia',
+                    'Fisiologia', 'Genética', 'Microbiologia', 'Farmacologia', 'Nutrição', 'Educação Física', 'Pedagogia', 'Didática',
+                    'Linguística', 'Literatura', 'Gramática', 'Redação', 'Poesia', 'Teatro', 'Cinema', 'Música',
+                    'Arte', 'Pintura', 'Escultura', 'Fotografia', 'Design', 'Arquitetura', 'Urbanismo', 'Decoração',
+                    'Culinária', 'Gastronomia', 'Vinhos', 'Cervejas', 'Coquetéis', 'Sobremesas', 'Pães', 'Bolos',
+                    'Doces', 'Salgados', 'Massas', 'Carnes', 'Peixes', 'Frutos Mar', 'Vegetariano', 'Vegano',
+                    'Dieta', 'Fitness', 'Musculação', 'Yoga', 'Pilates', 'Meditação', 'Mindfulness', 'Autoajuda',
+                    'Motivação', 'Liderança', 'Gestão', 'Empreendedorismo', 'Marketing', 'Vendas', 'Finanças', 'Investimentos',
+                    'Bolsa Valores', 'Criptomoedas', 'Imóveis', 'Aposentadoria', 'Planejamento', 'Orçamento', 'Poupança', 'Renda Extra'
+                ]
+            };
+            
+            const brands = {
+                'Eletrônicos': ['Samsung', 'Apple', 'LG', 'Sony', 'Dell', 'HP', 'Asus', 'Acer', 'Lenovo', 'Xiaomi', 'Huawei', 'Motorola', 'Nokia', 'Philips', 'Panasonic', 'JBL', 'Bose', 'Beats', 'Logitech', 'Razer'],
+                'Roupas': ['Nike', 'Adidas', 'Puma', 'Lacoste', 'Tommy Hilfiger', 'Calvin Klein', 'Levi\'s', 'Zara', 'H&M', 'Uniqlo', 'Gap', 'Polo Ralph Lauren', 'Hugo Boss', 'Armani', 'Versace', 'Gucci', 'Prada', 'Dolce & Gabbana', 'Burberry', 'Chanel'],
+                'Casa e Jardim': ['Tramontina', 'Rochedo', 'Brinox', 'Zwilling', 'WMF', 'Fissler', 'Le Creuset', 'Staub', 'Lodge', 'Calphalon', 'All-Clad', 'Cuisinart', 'KitchenAid', 'Bosch', 'Brastemp', 'Consul', 'Electrolux', 'Whirlpool', 'GE', 'Frigidaire'],
+                'Esportes': ['Nike', 'Adidas', 'Puma', 'Under Armour', 'Reebok', 'Asics', 'New Balance', 'Mizuno', 'Fila', 'Kappa', 'Umbro', 'Penalty', 'Topper', 'Olympikus', 'Rainha', 'Spalding', 'Wilson', 'Head', 'Babolat', 'Prince'],
+                'Livros': ['Companhia das Letras', 'Record', 'Globo Livros', 'Sextante', 'Intrínseca', 'Rocco', 'Objetiva', 'Suma de Letras', 'Planeta', 'Arqueiro', 'Aleph', 'Darkside', 'Novo Século', 'Bertrand Brasil', 'José Olympio', 'Civilização Brasileira', 'Zahar', 'Paz e Terra', 'Ática', 'Scipione']
+            };
+            
+            let id = 1;
+            
+            categories.forEach(category => {
+                const templates = productTemplates[category];
+                const categoryBrands = brands[category];
+                
+                // Gerar 110 produtos por categoria (550 total)
+                for (let i = 0; i < 110; i++) {
+                    const template = templates[Math.floor(Math.random() * templates.length)];
+                    const brand = categoryBrands[Math.floor(Math.random() * categoryBrands.length)];
+                    const model = Math.random().toString(36).substring(2, 8).toUpperCase();
+                    
+                    let price, stock;
+                    
+                    switch (category) {
+                        case 'Eletrônicos':
+                            price = Math.random() * 4000 + 50;
+                            break;
+                        case 'Roupas':
+                            price = Math.random() * 500 + 20;
+                            break;
+                        case 'Casa e Jardim':
+                            price = Math.random() * 800 + 15;
+                            break;
+                        case 'Esportes':
+                            price = Math.random() * 1200 + 25;
+                            break;
+                        case 'Livros':
+                            price = Math.random() * 150 + 15;
+                            break;
+                    }
+                    
+                    stock = Math.floor(Math.random() * 50) + 1;
+                    
+                    const descriptions = [
+                        'Produto de alta qualidade com excelente custo-benefício',
+                        'Design moderno e funcionalidade superior',
+                        'Ideal para uso diário com durabilidade garantida',
+                        'Tecnologia avançada e materiais premium',
+                        'Perfeito para quem busca qualidade e estilo',
+                        'Produto inovador com características únicas',
+                        'Excelente opção para presentear',
+                        'Combina tradição e modernidade',
+                        'Desenvolvido com os mais altos padrões',
+                        'Produto versátil e de fácil uso'
+                    ];
+                    
+                    // Gerar garantia aleatória baseada na categoria
+                    let warranty;
+                    switch (category) {
+                        case 'Eletrônicos':
+                            warranty = [12, 24, 36][Math.floor(Math.random() * 3)];
+                            break;
+                        case 'Roupas':
+                            warranty = [3, 6, 12][Math.floor(Math.random() * 3)];
+                            break;
+                        case 'Casa e Jardim':
+                            warranty = [6, 12, 24][Math.floor(Math.random() * 3)];
+                            break;
+                        case 'Esportes':
+                            warranty = [6, 12, 18][Math.floor(Math.random() * 3)];
+                            break;
+                        case 'Livros':
+                            warranty = [1, 3, 6][Math.floor(Math.random() * 3)];
+                            break;
+                    }
+
+                    products.push({
+                        id: id++,
+                        name: `${template} ${brand} ${model}`,
+                        category: category,
+                        price: Math.round(price * 100) / 100,
+                        stock: stock,
+                        description: descriptions[Math.floor(Math.random() * descriptions.length)],
+                        warranty: warranty
+                    });
+                }
+            });
+        }
+        
+        // Gerar todos os produtos
+        generateProducts();
+
+        // Funções do Carrinho
+        function toggleCart() {
+            const cartSection = document.getElementById('cartSection');
+            const addProductForm = document.getElementById('addProductForm');
+            const checkoutSection = document.getElementById('checkoutSection');
+            
+            // Sempre fecha outras seções primeiro
+            addProductForm.classList.add('hidden');
+            checkoutSection.classList.add('hidden');
+            
+            // Se o carrinho já está aberto, fecha
+            if (!cartSection.classList.contains('hidden')) {
+                cartSection.classList.add('hidden');
+                currentView = 'products';
+            } else {
+                // Abre o carrinho
+                cartSection.classList.remove('hidden');
+                currentView = 'cart';
+                displayCart();
+            }
+        }
+
+        function showProducts() {
+            currentView = 'products';
+            document.getElementById('cartSection').classList.add('hidden');
+            document.getElementById('checkoutSection').classList.add('hidden');
+            document.getElementById('addProductForm').classList.add('hidden');
+        }
+
+        function showCart() {
+            currentView = 'cart';
+            document.getElementById('cartSection').classList.remove('hidden');
+            document.getElementById('checkoutSection').classList.add('hidden');
+            document.getElementById('addProductForm').classList.add('hidden');
+            displayCart();
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product || product.stock <= 0) {
+                showSuccessMessage('Produto fora de estoque!');
+                return;
+            }
+
+            const existingItem = cart.find(item => item.id === productId);
+            if (existingItem) {
+                if (existingItem.quantity < product.stock) {
+                    existingItem.quantity++;
+                    showSuccessMessage('Quantidade atualizada no carrinho!');
+                } else {
+                    showSuccessMessage('Estoque insuficiente!');
+                    return;
+                }
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    quantity: 1,
+                    category: product.category
+                });
+                showSuccessMessage('Produto adicionado ao carrinho!');
+            }
+
+            updateCartCount();
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartCount();
+            displayCart();
+            showSuccessMessage('Produto removido do carrinho!');
+        }
+
+        function updateQuantity(productId, change) {
+            const item = cart.find(item => item.id === productId);
+            const product = products.find(p => p.id === productId);
+            
+            if (item && product) {
+                const newQuantity = item.quantity + change;
+                if (newQuantity > 0 && newQuantity <= product.stock) {
+                    item.quantity = newQuantity;
+                    displayCart();
+                } else if (newQuantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    showSuccessMessage('Estoque insuficiente!');
+                }
+            }
+        }
+
+        function updateCartCount() {
+            const cartCount = document.getElementById('cartCount');
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            
+            if (totalItems > 0) {
+                cartCount.textContent = totalItems;
+                cartCount.classList.remove('hidden');
+            } else {
+                cartCount.classList.add('hidden');
+            }
+        }
+
+        function displayCart() {
+            const cartItems = document.getElementById('cartItems');
+            const cartSummary = document.getElementById('cartSummary');
+            const cartTotal = document.getElementById('cartTotal');
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <div class="text-center py-12 text-gray-500">
+                        <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.1 5H19M7 13v8a2 2 0 002 2h6a2 2 0 002-2v-8m-8 0V9a2 2 0 012-2h4a2 2 0 012 2v4.01"></path>
+                        </svg>
+                        <p class="text-lg">Seu carrinho está vazio.</p>
+                        <p class="text-sm">Adicione produtos para começar suas compras!</p>
+                    </div>
+                `;
+                cartSummary.classList.add('hidden');
+                return;
+            }
+
+            const cartHTML = cart.map(item => `
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
+                    <div class="flex-1">
+                        <h4 class="font-semibold text-gray-900">${item.name}</h4>
+                        <p class="text-sm text-gray-600">${item.category}</p>
+                        <p class="text-lg font-semibold text-green-600">R$ ${item.price.toFixed(2)}</p>
+                    </div>
+                    
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-2">
+                            <button onclick="updateQuantity(${item.id}, -1)" class="bg-gray-300 hover:bg-gray-400 text-gray-700 w-8 h-8 rounded-full flex items-center justify-center transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
+                                </svg>
+                            </button>
+                            <span class="w-12 text-center font-semibold">${item.quantity}</span>
+                            <button onclick="updateQuantity(${item.id}, 1)" class="bg-gray-300 hover:bg-gray-400 text-gray-700 w-8 h-8 rounded-full flex items-center justify-center transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:text-red-700 ml-4 transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            cartItems.innerHTML = `<div class="space-y-4">${cartHTML}</div>`;
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            cartTotal.textContent = `R$ ${total.toFixed(2)}`;
+            cartSummary.classList.remove('hidden');
+        }
+
+        function clearCart() {
+            if (confirm('Tem certeza que deseja limpar o carrinho?')) {
+                cart = [];
+                updateCartCount();
+                displayCart();
+                showSuccessMessage('Carrinho limpo!');
+            }
+        }
+
+        function proceedToCheckout() {
+            if (cart.length === 0) {
+                showSuccessMessage('Adicione produtos ao carrinho primeiro!');
+                return;
+            }
+            
+            currentView = 'checkout';
+            document.getElementById('cartSection').classList.add('hidden');
+            document.getElementById('checkoutSection').classList.remove('hidden');
+            
+            // Atualizar resumo do checkout
+            const checkoutSummary = document.getElementById('checkoutSummary');
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            const summaryHTML = cart.map(item => `
+                <div class="flex justify-between items-center py-2">
+                    <span>${item.name} (${item.quantity}x)</span>
+                    <span class="font-semibold">R$ ${(item.price * item.quantity).toFixed(2)}</span>
+                </div>
+            `).join('');
+            
+            checkoutSummary.innerHTML = `
+                ${summaryHTML}
+                <div class="border-t border-gray-300 pt-2 mt-2">
+                    <div class="flex justify-between items-center font-bold text-lg">
+                        <span>Total:</span>
+                        <span class="text-green-600">R$ ${total.toFixed(2)}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function backToCart() {
+            showCart();
+        }
+
+        function processOrder(event) {
+            event.preventDefault();
+            
+            // Simular processamento
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            
+            submitBtn.innerHTML = `
+                <svg class="animate-spin w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Processando...
+            `;
+            submitBtn.disabled = true;
+            
+            setTimeout(() => {
+                // Simular sucesso
+                cart = [];
+                updateCartCount();
+                
+                // Mostrar mensagem de sucesso
+                document.getElementById('checkoutSection').innerHTML = `
+                    <div class="p-12 text-center">
+                        <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-3xl font-bold text-gray-900 mb-4">Pedido Confirmado!</h2>
+                        <p class="text-gray-600 mb-6">Esta foi uma simulação. Nenhuma compra real foi processada.</p>
+                        <p class="text-sm text-gray-500 mb-8">Número do pedido (demo): #${Math.random().toString(36).substr(2, 9).toUpperCase()}</p>
+                        <button onclick="showProducts()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors duration-200">
+                            Continuar Comprando
+                        </button>
+                    </div>
+                `;
+                
+                showSuccessMessage('Pedido processado com sucesso! (DEMO)');
+            }, 2000);
+        }
+
+        // Funções de Busca
+        function searchProducts() {
+            const searchInput = document.getElementById('searchInput');
+            currentSearch = searchInput.value;
+            displayProducts();
+        }
+
+        function clearSearch() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.value = '';
+            currentSearch = '';
+            displayProducts();
+            showSuccessMessage('Busca limpa!');
+        }
+
+        // Função para voltar à página inicial
+        function goToHome() {
+            currentView = 'products';
+            currentFilter = 'all';
+            currentSearch = '';
+            
+            // Esconder todas as seções
+            document.getElementById('cartSection').classList.add('hidden');
+            document.getElementById('checkoutSection').classList.add('hidden');
+            document.getElementById('addProductForm').classList.add('hidden');
+            
+            // Limpar busca
+            document.getElementById('searchInput').value = '';
+            
+            // Resetar filtros
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white');
+                btn.classList.add('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
+            });
+            
+            // Ativar filtro "Todas"
+            document.querySelector('.filter-btn').classList.remove('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
+            document.querySelector('.filter-btn').classList.add('bg-indigo-600', 'text-white');
+            
+            // Atualizar produtos
+            displayProducts();
+            
+            showSuccessMessage('Voltando à página inicial!');
+        }
+
+        // Funções do Modal
+        function openProductModal(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const modalContent = document.getElementById('modalContent');
+            
+            // Gerar especificações técnicas baseadas na categoria
+            let specifications = generateSpecifications(product);
+            
+            modalContent.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Informações Principais -->
+                    <div>
+                        <div class="bg-gray-100 rounded-lg p-6 mb-6">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-4">${product.name}</h3>
+                            <div class="flex items-center gap-4 mb-4">
+                                <span class="bg-indigo-100 text-indigo-800 text-sm font-medium px-3 py-2 rounded-full">
+                                    ${product.category}
+                                </span>
+                                <span class="bg-green-100 text-green-800 text-sm font-medium px-3 py-2 rounded-full">
+                                    Garantia: ${product.warranty} ${product.warranty === 1 ? 'mês' : 'meses'}
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <p class="text-sm text-gray-600">Preço</p>
+                                    <p class="text-2xl font-bold text-green-600">R$ ${product.price.toFixed(2)}</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Estoque</p>
+                                    <p class="text-xl font-semibold ${product.stock > 10 ? 'text-green-600' : product.stock > 0 ? 'text-yellow-600' : 'text-red-600'}">
+                                        ${product.stock} unidades
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-blue-50 rounded-lg p-6">
+                            <h4 class="text-lg font-semibold text-gray-900 mb-3">Descrição</h4>
+                            <p class="text-gray-700 leading-relaxed">${product.description}</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Especificações Técnicas -->
+                    <div>
+                        <div class="bg-gray-50 rounded-lg p-6">
+                            <h4 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                Especificações Técnicas
+                            </h4>
+                            <div class="space-y-3">
+                                ${specifications.map(spec => `
+                                    <div class="flex justify-between items-center py-2 border-b border-gray-200 last:border-b-0">
+                                        <span class="text-sm font-medium text-gray-600">${spec.label}:</span>
+                                        <span class="text-sm text-gray-900 font-semibold">${spec.value}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <!-- Informações de Garantia -->
+                        <div class="bg-green-50 rounded-lg p-6 mt-6">
+                            <h4 class="text-lg font-semibold text-gray-900 mb-3 flex items-center">
+                                <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                </svg>
+                                Garantia e Suporte
+                            </h4>
+                            <div class="space-y-2 text-sm text-gray-700">
+                                <p><strong>Período:</strong> ${product.warranty} ${product.warranty === 1 ? 'mês' : 'meses'} a partir da data de compra</p>
+                                <p><strong>Cobertura:</strong> Defeitos de fabricação e funcionamento</p>
+                                <p><strong>Suporte:</strong> Atendimento técnico especializado</p>
+                                <p><strong>Troca:</strong> Produto com defeito pode ser trocado em até 30 dias</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Botões de Ação -->
+                <div class="border-t border-gray-200 pt-6 mt-8">
+                    <div class="flex gap-4">
+                        <button onclick="addToCart(${product.id}); closeProductModal();" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors duration-200 flex items-center justify-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.1 5H19M7 13v8a2 2 0 002 2h6a2 2 0 002-2v-8m-8 0V9a2 2 0 012-2h4a2 2 0 012 2v4.01"></path>
+                            </svg>
+                            Adicionar ao Carrinho
+                        </button>
+                        <button onclick="closeProductModal()" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-lg font-semibold transition-colors duration-200">
+                            Fechar
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('productModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Prevenir scroll da página
+        }
+
+        function closeProductModal() {
+            document.getElementById('productModal').classList.add('hidden');
+            document.body.style.overflow = 'auto'; // Restaurar scroll da página
+        }
+
+        function generateSpecifications(product) {
+            const specs = [];
+            
+            // Especificações baseadas na categoria
+            switch (product.category) {
+                case 'Eletrônicos':
+                    specs.push(
+                        { label: 'Modelo', value: product.name.split(' ').slice(-1)[0] },
+                        { label: 'Voltagem', value: ['110V', '220V', 'Bivolt'][Math.floor(Math.random() * 3)] },
+                        { label: 'Potência', value: `${Math.floor(Math.random() * 500 + 50)}W` },
+                        { label: 'Dimensões', value: `${Math.floor(Math.random() * 50 + 10)} x ${Math.floor(Math.random() * 30 + 5)} x ${Math.floor(Math.random() * 20 + 3)} cm` },
+                        { label: 'Peso', value: `${(Math.random() * 5 + 0.5).toFixed(1)} kg` },
+                        { label: 'Cor', value: ['Preto', 'Branco', 'Prata', 'Azul', 'Vermelho'][Math.floor(Math.random() * 5)] },
+                        { label: 'Conectividade', value: ['Wi-Fi', 'Bluetooth', 'USB', 'HDMI'][Math.floor(Math.random() * 4)] }
+                    );
+                    break;
+                    
+                case 'Roupas':
+                    specs.push(
+                        { label: 'Tamanhos', value: 'P, M, G, GG' },
+                        { label: 'Material', value: ['100% Algodão', '65% Poliéster 35% Algodão', '95% Algodão 5% Elastano', '100% Poliéster'][Math.floor(Math.random() * 4)] },
+                        { label: 'Cor', value: ['Azul', 'Preto', 'Branco', 'Vermelho', 'Verde', 'Cinza'][Math.floor(Math.random() * 6)] },
+                        { label: 'Lavagem', value: 'Máquina até 40°C' },
+                        { label: 'Origem', value: ['Nacional', 'Importado'][Math.floor(Math.random() * 2)] },
+                        { label: 'Estilo', value: ['Casual', 'Esportivo', 'Social', 'Básico'][Math.floor(Math.random() * 4)] }
+                    );
+                    break;
+                    
+                case 'Casa e Jardim':
+                    specs.push(
+                        { label: 'Material', value: ['Plástico', 'Metal', 'Madeira', 'Cerâmica', 'Vidro'][Math.floor(Math.random() * 5)] },
+                        { label: 'Dimensões', value: `${Math.floor(Math.random() * 100 + 20)} x ${Math.floor(Math.random() * 80 + 15)} x ${Math.floor(Math.random() * 50 + 10)} cm` },
+                        { label: 'Peso', value: `${(Math.random() * 10 + 1).toFixed(1)} kg` },
+                        { label: 'Cor', value: ['Branco', 'Preto', 'Marrom', 'Bege', 'Cinza'][Math.floor(Math.random() * 5)] },
+                        { label: 'Uso', value: ['Interno', 'Externo', 'Interno/Externo'][Math.floor(Math.random() * 3)] },
+                        { label: 'Montagem', value: ['Pré-montado', 'Montagem necessária'][Math.floor(Math.random() * 2)] }
+                    );
+                    break;
+                    
+                case 'Esportes':
+                    specs.push(
+                        { label: 'Material', value: ['Poliéster', 'Nylon', 'Couro', 'Borracha', 'Metal'][Math.floor(Math.random() * 5)] },
+                        { label: 'Tamanho', value: ['Único', 'P/M/G', 'Ajustável'][Math.floor(Math.random() * 3)] },
+                        { label: 'Peso', value: `${(Math.random() * 3 + 0.2).toFixed(1)} kg` },
+                        { label: 'Modalidade', value: ['Fitness', 'Futebol', 'Basquete', 'Tênis', 'Corrida'][Math.floor(Math.random() * 5)] },
+                        { label: 'Nível', value: ['Iniciante', 'Intermediário', 'Avançado'][Math.floor(Math.random() * 3)] },
+                        { label: 'Uso', value: ['Indoor', 'Outdoor', 'Ambos'][Math.floor(Math.random() * 3)] }
+                    );
+                    break;
+                    
+                case 'Livros':
+                    specs.push(
+                        { label: 'Páginas', value: `${Math.floor(Math.random() * 800 + 100)} páginas` },
+                        { label: 'Formato', value: ['Físico', 'Digital', 'Ambos'][Math.floor(Math.random() * 3)] },
+                        { label: 'Idioma', value: ['Português', 'Inglês', 'Espanhol'][Math.floor(Math.random() * 3)] },
+                        { label: 'Editora', value: product.name.split(' ').slice(-2, -1)[0] || 'Editora Nacional' },
+                        { label: 'Ano', value: `${Math.floor(Math.random() * 10 + 2014)}` },
+                        { label: 'ISBN', value: `978-${Math.floor(Math.random() * 9000000000 + 1000000000)}` }
+                    );
+                    break;
+            }
+            
+            return specs;
+        }
+
+        // Fechar modal ao clicar fora dele
+        document.getElementById('productModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeProductModal();
+            }
+        });
+
+        // Inicializar a página
+        displayProducts();
+        updateCartCount();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97df8527918036f4',t:'MTc1NzY4MTMxNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
